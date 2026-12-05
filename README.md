@@ -4,12 +4,12 @@
 **Grupo 8**
 
 ## Descripción del Proyecto
-Plataforma de correo interno para dos sedes (A y B) interconectadas, sin depender de SMTP externo. La aplicación cliente-servidor está desarrollada en **Go** y se integra con un servicio de autenticación en **FastAPI**, sobre una red segmentada con VLANs y enrutamiento **OSPF**.
+Plataforma de correo interno para dos sedes (A y B) interconectadas, sin depender de servicios SMTP externos. La aplicación cliente-servidor está desarrollada en **Go** y se integra con un servicio de autenticación en **FastAPI**, sobre una red segmentada con VLANs, direccionamiento VLSM y enrutamiento **OSPF**.
 
 ## Arquitectura y Tecnologías
-- **Aplicación principal:** Go, arquitectura cliente-servidor mediante HTTP con intercambio de datos en formato JSON (tiempo de espera de 5 segundos en cliente).
-- **Autenticación:** FastAPI (Python). Emite y valida los tokens de sesión; la sesión caduca tras 30 minutos de inactividad. La aplicación Go no almacena contraseñas.
-- **Red:** OpenWrt (Raspberry Pi), OSPF, VLANs, EtherChannel, RSTP y VLSM.
+- **Aplicación principal:** Go, arquitectura cliente-servidor mediante HTTP con intercambio de datos en formato JSON (tiempo de espera de 5 segundos en el cliente).
+- **Autenticación:** FastAPI. Emite y valida los tokens de sesión; la sesión caduca tras 30 minutos de inactividad. La aplicación Go no almacena contraseñas.
+- **Red:** OpenWrt, OSPF, VLANs, EtherChannel, RSTP y VLSM.
 - **Análisis estadístico:** Latencia, tiempos de respuesta y volumen de mensajería a partir del registro de actividad (`ActivityLog`).
 
 ## Configuración y Puertos (RNF-04)
@@ -26,13 +26,17 @@ Plataforma de correo interno para dos sedes (A y B) interconectadas, sin depende
 
 ## Entregables por Fase
 
+### Fase 1: Contexto, Planificación y Organización
+- **Documento de planificación y diseño inicial:** [Ver Fase 1 (DOCX/PDF)](./docs/Proyecto%20integrador%20fase%201.docx)
+- **Contenido:** Planteamiento del problema, métricas estadísticas, actores, cronograma de trabajo, roles del equipo, contrato de comunicación, licencia MIT y diagrama de clases UML inicial.
+
 ### Fase 2: Análisis y Requisitos
-- **Documento de análisis y requisitos:** [Ver Fase 2 (PDF)](https://github.com/TownECreator/correos-integrador/blob/main/docs/Proyecto%20integrador%20fase%202.pdf) 
-- **Contenido:** Definición de actores, alcance, requisitos funcionales (`RF-SW-01` a `RF-INT-01`), requisitos no funcionales (`RNF-01` a `RNF-07`), diagrama de casos de uso, fichas y matriz de trazabilidad inicial.
+- **Documento de análisis y requisitos:** [Ver Fase 2 (PDF)](https://github.com/TownECreator/correos-integrador/blob/main/docs/Proyecto%20integrador%20fase%202.pdf)
+- **Contenido:** Definición de actores, alcance y exclusiones, requisitos funcionales (`RF-SW-01` a `RF-INT-01`), requisitos no funcionales (`RNF-01` a `RNF-07`), diagrama de casos de uso, fichas (`CU-01` a `CU-06`), matriz de trazabilidad inicial y cambios respecto a la Fase 1.
 
 ### Fase 3: Diseño de la Solución
 - **Documento de diseño de arquitectura y clases:** [Ver Fase3_POO_Grupo8.pdf](./docs/Fase3_POO_Grupo8.pdf)
-- **Contenido:** Arquitectura cliente-servidor entre Sede A y Sede B, diagramas UML (componentes, clases en Go con interfaces y composición, y secuencia de autenticación), estructura de paquetes, matriz de trazabilidad completa (`RNF-01` a `RNF-08`), plan de pruebas (`CP-01` a `CP-28`) y prototipo visual de consola.
+- **Contenido:** Arquitectura cliente-servidor entre Sede A y Sede B, diagramas UML (componentes, clases en Go con interfaces y composición, y secuencia de autenticación), estructura de paquetes, matriz de trazabilidad completa (`RNF-01` a `RNF-08`), plan de pruebas (`CP-01` a `CP-28`), prototipo visual de consola y cambios respecto a la Fase 2.
 
 ## Integrantes del Equipo y Roles
 - **Paula Doménica Cevallos Vacacela** – Desarrolladora Lead Go / POO y Coordinación Técnica
