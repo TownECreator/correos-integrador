@@ -27,7 +27,7 @@ Plataforma de correo interno para dos sedes (A y B) interconectadas, sin depende
 ## Entregables por Fase
 
 ### Fase 2: Análisis y Requisitos
-- **Documentación y entregables de Fase 2:** [Ver carpeta /docs en GitHub](https://github.com/TownECreator/correos-integrador/tree/main/docs)
+- **Documentación y entregables de Fase 2:** [Ver carpeta /docs en GitHub](https://github.com/TownECreator/correos-integrador/blob/main/README.md)
 - **Contenido:** Definición de actores, alcance, requisitos funcionales (`RF-SW-01` a `RF-INT-01`), requisitos no funcionales (`RNF-01` a `RNF-07`), diagrama de casos de uso, fichas y matriz de trazabilidad inicial.
 
 ### Fase 3: Diseño de la Solución
