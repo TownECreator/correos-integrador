@@ -1,0 +1,37 @@
+
+# Evidencias locales
+evidencias/
+
+# Datos y almacenamiento
+**/data/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Entornos virtuales y archivos de Python
+**/.venv/
+**/__pycache__/
+.pytest_cache/
+*.pyc
+
+# Variables de entorno y credenciales
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+
+# Archivos del IDE
+.idea/
+.vscode/
+*.iml
+
+# Archivos compilados
+*.exe
+*.test
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
