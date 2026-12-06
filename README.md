@@ -27,11 +27,11 @@ Plataforma de correo interno para dos sedes (A y B) interconectadas, sin depende
 ## Entregables por Fase
 
 ### Fase 2: Análisis y Requisitos
-- **Documento de análisis y requisitos:** [Ver Fase2_POO_Grupo8.pdf](./docs/Fase2_POO_Grupo8.pdf)
+- **Documentación y entregables de Fase 2:** [Ver carpeta /docs en GitHub](https://github.com/TownECreator/correos-integrador/tree/main/docs)
 - **Contenido:** Definición de actores, alcance, requisitos funcionales (`RF-SW-01` a `RF-INT-01`), requisitos no funcionales (`RNF-01` a `RNF-07`), diagrama de casos de uso, fichas y matriz de trazabilidad inicial.
 
 ### Fase 3: Diseño de la Solución
-- **Documento de diseño de arquitectura y clases:** [Ver Fase3_POO_Grupo8.pdf](./docs/Fase3_POO_Grupo8.pdf)
+- **Documento de diseño de arquitectura y clases:** [Ver Fase3_POO_Grupo8.pdf](https://github.com/TownECreator/correos-integrador/blob/main/docs/Fase3_POO_Grupo8.pdf)
 - **Contenido:** Arquitectura cliente-servidor entre Sede A y Sede B, diagramas UML (componentes, clases en Go con interfaces y composición, y secuencia de autenticación), estructura de paquetes, matriz de trazabilidad completa (`RNF-01` a `RNF-08`), plan de pruebas (`CP-01` a `CP-28`) y prototipo visual de consola.
 
 ## Integrantes del Equipo y Roles
