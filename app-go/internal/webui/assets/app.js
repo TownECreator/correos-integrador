@@ -27,7 +27,50 @@ async function read(id){const m=await api('/api/messages/'+encodeURIComponent(id
 async function remove(id){if(!window.confirm('¿Eliminar este correo de tu buzón?'))return;await api('/api/messages/'+encodeURIComponent(id),'DELETE');await show(view,'Correo eliminado de tu buzón.');}
 function field(form,id,label,opts={}){const l=el('label',label);l.htmlFor=id;const f=el(opts.textarea?'textarea':'input');f.id=id;f.required=true;Object.entries(opts).forEach(([k,v])=>{if(k!=='textarea')f[k]=v;});form.append(l,f);return f;}
 function submit(form,text,action){const b=el('button',text,'primary');b.type='submit';const wrap=el('div',undefined,'form-actions');wrap.append(b);form.append(wrap);form.addEventListener('submit',e=>{e.preventDefault();run(action);});}
-function compose(){const form=el('form');const receiver=field(form,'receiver','Destinatario',{maxLength:32,placeholder:'Nombre de usuario'});const subject=field(form,'subject','Asunto',{maxLength:150});const body=field(form,'body','Mensaje',{textarea:true,maxLength:10000});submit(form,'Enviar correo',async()=>{notice();const r=receiver.value.trim().toLowerCase(),s=subject.value.trim(),b=body.value.trim();if(!/^[a-z0-9_.-]{1,32}$/.test(r)||!s||!b)fail('Completa el destinatario, asunto y mensaje.');const check=await api('/api/recipients/'+encodeURIComponent(r)+'/exists');if(!check.exists)fail('El destinatario no existe. Revisa el usuario.');await api('/api/messages','POST',{receiver:r,subject:s,body:b});await show('sent','Correo enviado correctamente.');});form.querySelector('.form-actions').append(button('Cancelar',()=>show('inbox')));panel.append(form);}
+function compose(){
+ const form=el('form');
+ // Use our Spanish, accessible notices instead of the browser's native tooltips.
+ // Keep required attributes for semantics; server validation remains unchanged.
+ form.noValidate=true;
+ const receiver=field(form,'receiver','Destinatario',{maxLength:32,placeholder:'Nombre de usuario'});
+ const subject=field(form,'subject','Asunto',{maxLength:150});
+ const body=field(form,'body','Mensaje',{textarea:true,maxLength:10000});
+ for(const input of [receiver,subject,body]){
+  input.addEventListener('input',()=>{
+   if(input.getAttribute('aria-invalid')==='true'){
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
+    notice();
+   }
+  });
+ }
+ function invalid(input,message){
+  input.setAttribute('aria-invalid','true');
+  input.setAttribute('aria-describedby','notice');
+  input.focus();
+  fail(message);
+ }
+ submit(form,'Enviar correo',async()=>{
+  notice();
+  for(const input of [receiver,subject,body]){
+   input.removeAttribute('aria-invalid');
+   input.removeAttribute('aria-describedby');
+  }
+  const r=receiver.value.trim().toLowerCase(),s=subject.value.trim(),b=body.value.trim();
+  if(!r)invalid(receiver,'Ingresa un destinatario.');
+  if(!/^[a-z0-9_.-]{1,32}$/.test(r))invalid(receiver,'Nombre de destinatario inválido. Usa letras, números, puntos, guiones o guiones bajos.');
+  if(!s)invalid(subject,'El asunto es obligatorio. Completa el campo para continuar.');
+  if(!b)invalid(body,'El mensaje no puede estar vacío. Escribe el contenido para continuar.');
+  if(s.length>150)invalid(subject,'El asunto debe tener como máximo 150 caracteres.');
+  if(b.length>10000)invalid(body,'El mensaje debe tener como máximo 10000 caracteres.');
+  const check=await api('/api/recipients/'+encodeURIComponent(r)+'/exists');
+  if(!check.exists)fail('El destinatario no existe. Revisa el usuario.');
+  await api('/api/messages','POST',{receiver:r,subject:s,body:b});
+  await show('sent','Correo enviado correctamente.');
+ });
+ form.querySelector('.form-actions').append(button('Cancelar',()=>show('inbox')));
+ panel.append(form);
+}
 function table(headers,rows){const wrap=el('div',undefined,'table-scroll'),t=el('table'),head=el('thead'),tr=el('tr');headers.forEach(h=>{const th=el('th',h);th.scope='col';tr.append(th);});head.append(tr);const tb=el('tbody');rows.forEach(row=>{const r=el('tr');row.forEach(v=>r.append(el('td',v??'—')));tb.append(r);});t.append(head,tb);wrap.append(t);return wrap;}
 async function users(){const list=await api('/api/admin/users');panel.append(el('h2','Registrar empleado'));const f=el('form');const u=field(f,'newUser','Nuevo usuario',{maxLength:32,autocomplete:'off'}),p=field(f,'newPass','Contraseña',{type:'password',minLength:12,maxLength:128,autocomplete:'new-password'}),c=field(f,'confirmPass','Confirmar contraseña',{type:'password',minLength:12,maxLength:128,autocomplete:'new-password'});submit(f,'Registrar usuario',async()=>{notice();const username=u.value.trim().toLowerCase(),password=p.value;if(password!==c.value)fail('Las contraseñas no coinciden.');if(!/^[a-z0-9_.-]{1,32}$/.test(username))fail('Nombre de usuario inválido.');p.value='';c.value='';await api('/api/admin/users','POST',{username,password});await show('users','Empleado registrado correctamente.');});panel.append(f,el('h2','Usuarios registrados'),table(['Usuario','Rol'],(list||[]).map(x=>[x.username,x.role==='admin'?'Administrador':'Empleado'])));}
 async function audit(){const report=await api('/api/admin/activity'),m=report.metrics||{};const metrics=el('div',undefined,'metrics');for(const [k,v] of [['Operaciones',m.total],['Exitosas',m.successful],['Fallidas',m.failed],['Promedio (ms)',m.average_ms],['P95 (ms)',m.p95_ms]]){const item=el('div',undefined,'metric');item.append(el('span',k,'small'),el('strong',v??0));metrics.append(item);}panel.append(metrics,el('h2','Registro de actividad'),table(['Fecha','Usuario','Origen','Acción','Resultado','HTTP','ms'],(report.events||[]).slice().reverse().map(x=>[date(x.date),x.username,x.origin,x.action,x.result,x.status_code,x.duration_ms])));}
