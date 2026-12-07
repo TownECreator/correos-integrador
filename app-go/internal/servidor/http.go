@@ -65,7 +65,7 @@ func (h *HTTPHandlers) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	mux.HandleFunc("GET /api/admin/activity", h.HandleAdminActivity)
 	mux.HandleFunc("GET /api/messages/{id}", h.HandleRead)
 	mux.HandleFunc("DELETE /api/messages/{id}", h.HandleDelete)
-	mux.ServeHTTP(wrapper, r)
+	RecoverHTTP(mux).ServeHTTP(wrapper, r)
 	if strings.HasPrefix(r.URL.Path, "/api/") {
 		result := "ok"
 		if wrapper.status >= 400 { result = "error" }

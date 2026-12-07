@@ -3,7 +3,7 @@
 Este ejemplo usa Argon2id para almacenar contraseñas, SQLite para usuarios
 y JWT con algoritmo HS256 para la sesión. La primera cuenta administradora se
 crea desde la terminal con `python create_user.py admin1 --admin`. Después,
-ese administrador puede registrar empleados desde la opción 7 de la app Go,
+ese administrador puede registrar empleados desde la sección Usuarios de Nexo 8,
 sin dar permiso a los empleados para crear cuentas.
 No existe endpoint público de registro. Las nuevas contraseñas deben tener
 entre 12 y 128 caracteres. Las cuentas anteriores no se borran ni se cambian

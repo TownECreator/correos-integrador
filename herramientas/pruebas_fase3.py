@@ -1,6 +1,6 @@
 """Pruebas de seguridad del servidor Go, sin librerías externas.
 
-Instrucciones: consultar GUIA_PARA_EL_EQUIPO.md. Este programa solicita
+Instrucciones: ejecutar con --help y consultar README.md. Este programa solicita
 credenciales únicamente durante su ejecución y NUNCA las escribe al reporte.
 """
 

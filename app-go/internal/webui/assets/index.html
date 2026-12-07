@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#35105e">
+  <title>Nexo 8 · Correos internos</title>
+  <link rel="stylesheet" href="/web/app.css">
+  <script defer src="/web/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true">8<span></span></span><div><strong>nexo<span class="brand-dot">.</span></strong><small>Correspondencia interna</small></div></div>
+  <div class="top-right"><span class="edition">PROYECTO INTEGRADOR / 08</span><span class="tag" id="connection">Cliente web</span></div>
+</header>
+<main id="loginView" class="login-layout">
+  <div class="login-frame">
+    <section class="login-card" aria-labelledby="loginTitle">
+      <p class="eyebrow"><span class="index">01</span> / ACCESO</p>
+      <h1 id="loginTitle">Iniciar sesión<span class="brand-dot">.</span></h1>
+      <p class="muted">Accede a tu espacio de correspondencia interna.</p>
+      <form id="loginForm">
+        <label for="username">Usuario</label>
+        <input id="username" autocomplete="username" maxlength="32" required placeholder="Nombre de usuario">
+        <label for="password">Contraseña</label>
+        <input id="password" type="password" autocomplete="current-password" required maxlength="128" placeholder="Tu contraseña">
+        <button class="primary login-submit" type="submit">Ingresar <span aria-hidden="true">↗</span></button>
+      </form>
+      <p class="notice" id="loginNotice" role="status" aria-live="polite"></p>
+      <p class="muted small login-help">Utiliza la cuenta creada durante la configuración inicial.</p>
+    </section>
+    <section class="intro">
+      <div class="intro-top"><span>RED INTERNA</span><span>G—08</span></div>
+      <div class="motif" aria-hidden="true"><span class="orbit orbit-a"></span><span class="orbit orbit-b"></span><span class="node node-a"></span><span class="node node-b"></span><span class="node node-c"></span><span class="letter"><span></span></span><span class="motif-label">A ↔ B</span></div>
+      <div class="intro-copy"><p class="eyebrow">COMUNICACIÓN ENTRE EQUIPOS</p><h2>Dos sedes.<br>Una conexión.</h2><p>Mensajería interna con autenticación centralizada y almacenamiento cifrado.</p></div>
+      <div class="intro-bottom"><span>GO / FASTAPI</span><span>01 — 08</span></div>
+    </section>
+  </div>
+</main>
+<main id="mailView" class="workspace" hidden>
+  <header class="workspace-head">
+    <div><p class="eyebrow"><span class="index">02</span> / ESPACIO DE TRABAJO</p><p class="workspace-heading">Tu correspondencia<span class="brand-dot">.</span></p></div>
+    <div class="account"><div class="profile"><span class="avatar" aria-hidden="true" id="avatar">U</span><div><strong id="profileName"></strong><small id="profileRole"></small></div></div><button id="logout" class="logout">Cerrar sesión <span aria-hidden="true">↗</span></button></div>
+  </header>
+  <div class="command-bar">
+    <nav aria-label="Menú principal">
+      <button data-view="inbox"><span aria-hidden="true" class="nav-symbol">↙</span> Recibidos</button>
+      <button data-view="sent"><span aria-hidden="true" class="nav-symbol">↗</span> Enviados</button>
+      <div id="adminNav" hidden><span class="nav-divider" aria-hidden="true"></span><button data-view="users">Usuarios</button><button data-view="audit">Auditoría</button></div>
+      <button class="primary" data-view="compose"><span aria-hidden="true">＋</span> Redactar</button>
+    </nav>
+  </div>
+  <section class="content" aria-labelledby="viewTitle">
+    <div class="section-head"><div><p class="eyebrow">BANDEJA / G08</p><h1 id="viewTitle" tabindex="-1">Bandeja de entrada</h1></div><button id="refresh" class="secondary"><span aria-hidden="true">↻</span> Actualizar</button></div>
+    <p class="notice" id="notice" role="status" aria-live="polite"></p>
+    <div id="panel"></div>
+  </section>
+  <div class="workspace-foot"><span>● &nbsp; Correspondencia interna</span><span>NEXO / GRUPO 08</span></div>
+</main>
+<footer><span>Universidad Internacional del Ecuador</span><span>Programación · Redes · Seguridad</span><span>Grupo 08 / 2026</span></footer>
+</body>
+</html>

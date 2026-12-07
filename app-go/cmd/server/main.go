@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"correos-integrador/app-go/internal/servidor"
+	"correos-integrador/app-go/internal/webui"
 )
 
 func main() {
@@ -51,7 +52,7 @@ func main() {
 
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           mail.Handlers,
+		Handler:           servidor.RecoverHTTP(webui.Handler(mail.Handlers)),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      10 * time.Second,
@@ -67,15 +68,18 @@ func main() {
 	defer stop()
 
 	go func() {
-		<-shutdown.Done()
-
-		ctx, cancel := context.WithTimeout(
-			context.Background(),
-			5*time.Second,
-		)
-
-		defer cancel()
-		_ = srv.Shutdown(ctx)
+		if !servidor.RunSafely(func() {
+			<-shutdown.Done()
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			if err := srv.Shutdown(ctx); err != nil {
+				log.Print("[ERROR] Cierre controlado incompleto; cerrando conexiones")
+				_ = srv.Close()
+			}
+		}) {
+			// If graceful shutdown itself panics, close the server instead.
+			_ = srv.Close()
+		}
 	}()
 
 	log.Printf(
@@ -91,6 +95,11 @@ func main() {
 		log.Fatal("Configura ambos MAIL_TLS_CERT y MAIL_TLS_KEY")
 	}
 
+	scheme := "http"
+	if certPath != "" {
+		scheme = "https"
+	}
+	log.Printf("Cliente web: %s://%s/web/ (en otro equipo usa la IP del servidor)", scheme, addr)
 	if certPath != "" {
 		err = srv.ListenAndServeTLS(certPath, tlsKeyPath)
 	} else {

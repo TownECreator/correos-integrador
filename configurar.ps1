@@ -59,7 +59,6 @@ if (Test-Path -LiteralPath $ArchivoEnv) {
     # Escribir sin mostrar claves y sin sobrescribir un archivo existente.
     $contenido = @(
         '# Configuracion privada local. No compartir ni subir a GitHub.'
-        'MAIL_SERVER_URL=http://127.0.0.1:8080'
         'MAIL_ADDR=127.0.0.1:8080'
         'MAIL_AUTH_URL=http://127.0.0.1:8000'
         'MAIL_DATA_PATH=data/messages_fase4.json'
@@ -113,4 +112,4 @@ try {
     Pop-Location
 }
 
-Write-Host 'Configuracion lista. Usa iniciar_servidor.ps1 e iniciar_cliente.ps1.'
+Write-Host 'Configuracion lista. Ejecuta iniciar_servidor.ps1 y abre la URL web que muestra el servidor.'

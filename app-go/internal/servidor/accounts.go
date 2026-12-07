@@ -35,7 +35,7 @@ func (a *AccountManager) RouteMessage(ctx context.Context, token, sender string,
 	if !validUser(receiver) || subject == "" || body == "" || len(subject) > 150 || len(body) > 10000 {
 		return modelos.Message{}, ErrInvalidData
 	}
-	// Prototipo de consola: evita guardar patrones maliciosos de la prueba PS-12.
+	// Evita guardar patrones maliciosos de la prueba PS-12.
 	// Las consultas a SQLite se parametrizan por separado en FastAPI.
 	unsafeSubject := strings.ToLower(strings.Join(strings.Fields(subject), " "))
 	if strings.Contains(unsafeSubject, "<script") || strings.Contains(unsafeSubject, "' or 1=1") {
