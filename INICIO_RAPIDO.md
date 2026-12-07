@@ -22,16 +22,14 @@ El script inicia FastAPI y el servidor Go. Mantén los servicios activos. Abre *
 
 Al terminar, cierra sesión en la web y detén los servicios con Ctrl+C. No necesitas repetir la configuración inicial.
 
-## 3. Acceso desde otro equipo
 
-En el equipo servidor:
+## 3. Crear otro administrador 
+
+Desde la raíz del equipo servidor:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\iniciar_servidor.ps1 -RedLocal
+powershell -NoProfile -ExecutionPolicy Bypass -File .\crear_administrador.ps1
 ```
 
-Consulta su IPv4 con `ipconfig`. Desde el otro equipo, abre `http://IP_DEL_SERVIDOR:8080/web/` (reemplaza IP_DEL_SERVIDOR por la dirección real). El cliente solo necesita navegador y conectividad. Mantén el firewall habilitado y autoriza TCP 8080 exclusivamente desde la red de laboratorio autorizada. FastAPI permanece en localhost.
+Ingresa el nombre y la contraseña solicitados. No es necesario repetir la configuración ni reiniciar el servidor. Para empleados, utiliza Usuarios en la interfaz web.
 
-HTTP no cifra el tráfico: utiliza exclusivamente cuentas y mensajes ficticios en la red aislada de laboratorio. Para uso real configura HTTPS con certificados confiables (`MAIL_TLS_CERT`, `MAIL_TLS_KEY`).
-
-Consulta [README.md](README.md), [INTERFAZ_WEB.md](INTERFAZ_WEB.md) y [RECUPERACION_PANICOS.md](RECUPERACION_PANICOS.md) para detalles y pruebas.

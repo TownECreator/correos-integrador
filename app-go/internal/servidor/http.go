@@ -32,7 +32,10 @@ type HTTPHandlers struct {
 }
 
 type auditKey struct{}
-type auditContext struct{ username string }
+type auditContext struct {
+	username string
+	result   string
+}
 
 type statusWriter struct {
 	http.ResponseWriter
@@ -69,6 +72,7 @@ func (h *HTTPHandlers) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if strings.HasPrefix(r.URL.Path, "/api/") {
 		result := "ok"
 		if wrapper.status >= 400 { result = "error" }
+		if audit.result != "" && wrapper.status == http.StatusNotFound { result = audit.result }
 		// No se registra ni el token ni el cuerpo de la petición.
 		origin := r.RemoteAddr
 		if host, _, err := net.SplitHostPort(origin); err == nil { origin = host }
@@ -123,8 +127,8 @@ func writeError(w http.ResponseWriter, err error) {
 	case errors.Is(err, ErrLoginLocked): code, message = 429, err.Error()
 	case errors.Is(err, ErrUnauthorized): code, message = 401, err.Error()
 	case errors.Is(err, ErrAuthUnavailable): code, message = 503, err.Error()
-	case errors.Is(err, ErrNotFound): code, message = 404, err.Error()
-	case errors.Is(err, ErrAccessDenied): code, message = 403, err.Error()
+	case errors.Is(err, ErrNotFound), errors.Is(err, ErrAccessDenied):
+		code, message = http.StatusNotFound, "Mensaje no encontrado"
 	case errors.Is(err, ErrForbidden): code, message = 403, err.Error()
 	case errors.Is(err, ErrUserExists): code, message = 409, err.Error()
 	case err != nil && err.Error() == "destinatario no existe": code, message = 400, err.Error()
@@ -192,18 +196,32 @@ func (h *HTTPHandlers) HandleSent(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, messages)
 }
 
+// writeMessageError oculta la existencia del correo al cliente, pero conserva
+// la causa real en la auditoría administrativa, sin registrar el ID ni el contenido.
+func writeMessageError(w http.ResponseWriter, r *http.Request, err error) {
+	if audit, ok := r.Context().Value(auditKey{}).(*auditContext); ok {
+		switch {
+		case errors.Is(err, ErrAccessDenied):
+			audit.result = "error: acceso denegado"
+		case errors.Is(err, ErrNotFound):
+			audit.result = "error: mensaje no encontrado"
+		}
+	}
+	writeError(w, err)
+}
+
 func (h *HTTPHandlers) HandleRead(w http.ResponseWriter, r *http.Request) {
 	user, ok := h.authorized(w, r)
 	if !ok { return }
 	msg, err := h.accounts.ReadMessage(user, r.PathValue("id"))
-	if err != nil { writeError(w, err); return }
+	if err != nil { writeMessageError(w, r, err); return }
 	writeJSON(w, 200, msg)
 }
 
 func (h *HTTPHandlers) HandleDelete(w http.ResponseWriter, r *http.Request) {
 	user, ok := h.authorized(w, r)
 	if !ok { return }
-	if err := h.accounts.DeleteMsg(user, r.PathValue("id")); err != nil { writeError(w, err); return }
+	if err := h.accounts.DeleteMsg(user, r.PathValue("id")); err != nil { writeMessageError(w, r, err); return }
 	writeJSON(w, 200, map[string]string{"message": "mensaje eliminado del buzón"})
 }
 
