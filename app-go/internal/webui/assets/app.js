@@ -22,9 +22,48 @@ $('loginForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{no
 $('logout').addEventListener('click',()=>run(async()=>{try{await api('/api/logout','POST');reset('Sesión cerrada correctamente.');}catch(e){reset('Sesión local cerrada. No se pudo confirmar la revocación en el servidor.',true);}}));
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>run(()=>show(b.dataset.view))));
 $('refresh').addEventListener('click',()=>run(()=>show(view)));
-async function show(next, message='') { if(!session)return; if(['users','audit'].includes(next)&&session.role!=='admin')fail('No tienes permiso para realizar esta operación.'); view=next; $('viewTitle').textContent=titles[next]; $('refresh').hidden=next==='compose'; document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===next); if(b.dataset.view===next)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}); panel.replaceChildren(); notice(message); if(next==='compose'){compose();return;} if(next==='users'){await users();return;} if(next==='audit'){await audit();return;} const list=await api('/api/'+next); if(!list||!list.length){panel.append(el('p','Sin mensajes','empty'));return;} panel.append(el('p',list.length+' mensaje(s)','muted small')); for(const m of list){ const row=el('article',undefined,'message'+(next==='inbox'&&!m.read?' unread':''));const info=el('div',undefined,'message-info');info.append(el('div',m.subject,'msg-title'),el('div',(next==='inbox'?'De: '+m.sender:'Para: '+m.receiver)+' · '+date(m.timestamp),'meta'),el('div',m.read?'Leído':'No leído','meta'));const actions=el('div',undefined,'actions');actions.append(button('Leer',()=>read(m.id)),button('Eliminar',()=>remove(m.id),'danger'));row.append(info,actions);panel.append(row); } }
-async function read(id){const m=await api('/api/messages/'+encodeURIComponent(id)); panel.replaceChildren(); $('viewTitle').textContent='Leer correo'; notice(); const h=el('h2',m.subject); const meta=el('p','De: '+m.sender+' · Para: '+m.receiver+' · '+date(m.timestamp),'meta');const body=el('div',m.body,'body-text');panel.append(button('← Volver',()=>show(view)),h,meta,el('p',m.read?'Leído':'No leído','small muted'),body,button('Eliminar correo',()=>remove(id),'danger'));}
-async function remove(id){if(!window.confirm('¿Eliminar este correo de tu buzón?'))return;await api('/api/messages/'+encodeURIComponent(id),'DELETE');await show(view,'Correo eliminado de tu buzón.');}
+async function show(next, message='') { if(!session)return; if(['users','audit'].includes(next)&&session.role!=='admin')fail('No tienes permiso para realizar esta operación.'); view=next; $('viewTitle').textContent=titles[next]; $('refresh').hidden=next==='compose'; document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===next); if(b.dataset.view===next)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}); panel.replaceChildren(); notice(message); if(next==='compose'){compose();return;} if(next==='users'){await users();return;} if(next==='audit'){await audit();return;} const list=await api('/api/'+next); if(!list||!list.length){panel.append(el('p','Sin mensajes','empty'));return;} panel.append(el('p',list.length+' mensaje(s)','muted small')); for(const m of list){ const row=el('article',undefined,'message'+(next==='inbox'&&!m.read?' unread':''));const info=el('div',undefined,'message-info');info.append(el('div',m.subject,'msg-title'),el('div',(next==='inbox'?'De: '+m.sender:'Para: '+m.receiver)+' · '+date(m.timestamp),'meta'),el('div',m.read?'Leído':'No leído','meta'));const actions=el('div',undefined,'actions');actions.append(button('Leer',()=>read(m.id)),deleteButton('Eliminar',m.id));row.append(info,actions);panel.append(row); } }
+async function read(id){const m=await api('/api/messages/'+encodeURIComponent(id)); panel.replaceChildren(); $('viewTitle').textContent='Leer correo'; notice(); const h=el('h2',m.subject); const meta=el('p','De: '+m.sender+' · Para: '+m.receiver+' · '+date(m.timestamp),'meta');const body=el('div',m.body,'body-text');panel.append(button('← Volver',()=>show(view)),h,meta,el('p',m.read?'Leído':'No leído','small muted'),body,deleteButton('Eliminar correo',id));}
+
+function confirmDelete() {
+ const dialog = $('deleteDialog');
+
+ return new Promise(resolve => {
+  dialog.returnValue = 'cancel';
+
+  dialog.addEventListener('close', () => {
+   resolve(dialog.returnValue === 'delete');
+  }, { once: true });
+
+  dialog.showModal();
+ });
+}
+
+function deleteButton(text, id) {
+ const b = el('button', text, 'danger');
+ b.type = 'button';
+
+ b.addEventListener('click', async () => {
+  if (busy || !session || $('deleteDialog').open) return;
+
+  const confirmed = await confirmDelete();
+
+  if (b.isConnected) b.focus();
+
+  if (confirmed && session) {
+   await run(() => remove(id));
+  }
+ });
+
+ return b;
+}
+
+async function remove(id) {
+ await api('/api/messages/' + encodeURIComponent(id), 'DELETE');
+ await show(view, 'Correo eliminado de tu buzón.');
+ $('viewTitle').focus();
+}
+
 function field(form,id,label,opts={}){const l=el('label',label);l.htmlFor=id;const f=el(opts.textarea?'textarea':'input');f.id=id;f.required=true;Object.entries(opts).forEach(([k,v])=>{if(k!=='textarea')f[k]=v;});form.append(l,f);return f;}
 function submit(form,text,action){const b=el('button',text,'primary');b.type='submit';const wrap=el('div',undefined,'form-actions');wrap.append(b);form.append(wrap);form.addEventListener('submit',e=>{e.preventDefault();run(action);});}
 function compose(){

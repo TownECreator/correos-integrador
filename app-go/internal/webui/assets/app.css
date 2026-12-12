@@ -157,3 +157,63 @@ input,textarea {border-radius:10px;background:#fcfaff;} input:focus,textarea:foc
 .table-scroll {border:1px solid #e5d6f0;border-radius:12px;}th {color:#5b227c;}footer {background:#ffffff65;}
 @media(max-width:760px) {.workspace-head {padding:20px 17px;}.login-frame {border-radius:17px;}}
 @media(prefers-reduced-motion:reduce) {*,*::before,*::after {transition:none !important;}}
+
+/* Ventana de confirmación de eliminación */
+.delete-dialog {
+  width: min(440px, calc(100% - 32px));
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 24px 70px #30134c40;
+  overflow: hidden;
+}
+
+.delete-dialog::backdrop {
+  background: rgba(30, 10, 45, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.dialog-header {
+  background: var(--gradient);
+  color: white;
+  padding: 24px;
+}
+
+.dialog-header .eyebrow {
+  color: #f5e3ff;
+  margin-bottom: 8px;
+}
+
+.dialog-header h2 {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 750;
+}
+
+.dialog-content {
+  padding: 24px;
+}
+
+.dialog-content p {
+  margin-top: 0;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.dialog-delete {
+  background: #932e32;
+  color: white;
+  border-color: #932e32;
+}
+
+.dialog-delete:hover:not(:disabled) {
+  background: #782327;
+}
