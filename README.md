@@ -1,38 +1,71 @@
-# Sistema Distribuido de Gestión de Correos Internos
+# Sistema Distribuido de Gestión de Correos Internos (Nexo 8)
 **Proyecto Integrador - Tercer Nivel**  
 *Ingeniería en Sistemas de Información - Universidad Internacional del Ecuador (UIDE)*  
-**Grupo 7/8**
+**Grupo 8**
 
 ## Descripción del Proyecto
-Plataforma de correo interno para dos sedes (A y B) interconectadas, sin depender de SMTP externo. La aplicación cliente-servidor está desarrollada en **Go** y se integra con un servicio de autenticación en **FastAPI**, sobre una red segmentada con VLANs y enrutamiento **OSPF**.
+Plataforma de correo interno para dos sedes (A y B) interconectadas, sin depender de SMTP externo. El servidor está desarrollado en **Go**, se integra con un servicio de autenticación en **FastAPI** y se usa desde un **cliente web** (navegador) sobre una red segmentada con VLANs y enrutamiento **OSPF**.
 
 ## Arquitectura y Tecnologías
-- **Aplicación principal:** Go, arquitectura cliente-servidor mediante HTTP con intercambio de datos en formato JSON (tiempo de espera de 5 segundos en cliente).
-- **Autenticación:** FastAPI (Python). Emite y valida los tokens de sesión; la sesión caduca tras 30 minutos de inactividad. La aplicación Go no almacena contraseñas.
+- **Servidor y cliente web (Go):** el servidor HTTP atiende la API (HTTP con datos en formato JSON) y sirve la interfaz web Nexo 8 (HTML, CSS y JavaScript) en `/web/`. Los mensajes se guardan cifrados con AES-256-GCM. El cliente web sustituye al cliente de consola de las Fases 1 a 3.
+- **Autenticación (FastAPI, Python):** emite y valida los tokens de sesión (JWT, máximo 30 minutos); las contraseñas se almacenan con Argon2id y solo en este servicio. La aplicación Go no almacena contraseñas.
 - **Red:** OpenWrt (Raspberry Pi), OSPF, VLANs, EtherChannel, RSTP y VLSM.
-- **Análisis estadístico:** Latencia, tiempos de respuesta y volumen de mensajería a partir del registro de actividad (`ActivityLog`).
 
 ## Configuración y Puertos (RNF-04)
-- **Servidor Go (`MailServer`):** Ejecutado en Sede A, escucha peticiones HTTP en el puerto `8080`.
-- **Servicio de Autenticación (`FastAPI`):** Ejecutado en Sede A, responde peticiones REST en el puerto `8000`.
-- **Cliente Go (`MailClient`):** Ejecutado en Sede B mediante interfaz de consola (`ConsoleUI`), conectándose a la dirección IP del servidor en Sede A.
+- **Servidor Go:** Sede A, puerto `8080` (API y cliente web en `/web/`).
+- **Servicio de autenticación (FastAPI):** Sede A, puerto `8000`, solo accesible desde el servidor Go (`127.0.0.1`).
+- **Cliente web:** cualquier equipo de la Sede B con un navegador; abre `http://<IP del servidor>:8080/web/`.
+- Las variables de entorno se describen en `.env.example` (el archivo `.env` real lo genera `configurar.ps1` y no se sube al repositorio).
+
+## Requisitos y librerías
+- **Sistema:** Windows PowerShell 5.1 o superior, Go 1.22 o superior y Python 3.10 o superior.
+- **Go:** solo biblioteca estándar; no hay módulos externos.
+- **Python (`auth-service/requirements.txt`):** `fastapi`, `uvicorn`, `httpx`, `argon2-cffi`, `PyJWT`. Para las pruebas: `auth-service/requirements-test.txt`.
+
+## Cómo ejecutar
+Desde la raíz del repositorio, en el equipo servidor:
+
+1. **Configurar (una sola vez):**
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\configurar.ps1
+   ```
+   Pide el nombre y la contraseña (12 a 128 caracteres) del administrador, crea el entorno virtual de Python, instala las dependencias y genera el `.env` con las claves.
+2. **Iniciar el servidor (un solo equipo):**
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\iniciar_servidor.ps1
+   ```
+   Abre `http://localhost:8080/web/` en Chrome, Edge o Firefox.
+3. **Ejecución en dos equipos (Sede A y Sede B):** inicia el servidor con `-RedLocal` y permite el puerto 8080 en el firewall de Windows del equipo servidor:
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\iniciar_servidor.ps1 -RedLocal
+   ```
+   Desde el equipo de la Sede B abre `http://<IP del servidor>:8080/web/`.
+4. **Crear otro administrador:** `.\crear_administrador.ps1`. Los empleados se registran desde la sección *Usuarios* de la interfaz web.
+5. **Pruebas automáticas de Go:** desde `app-go`, `go build ./...` y `go test -count=1 -v ./...`.
+
+Más detalle en [INICIO_RAPIDO.md](./INICIO_RAPIDO.md).
 
 ## Estructura del Repositorio
-- `/docs`: Documentación del proyecto (PDFs de Fases 1, 2 y 3) y archivos editables de los diagramas UML.
-- `/app-go`: Código fuente del sistema de correo interno en Go (`cmd/client`, `cmd/server`, `internal/cliente`, `internal/servidor`, `internal/modelos`).
-- `/auth-service`: Servicio API REST para registro e inicio de sesión en FastAPI.
-- `/network`: Plan de direccionamiento IP, topologías y configuraciones de red.
-- `/research`: Datos, encuestas y análisis estadístico.
+- `/docs`: documentación (PDFs de las Fases 1 a 4) y archivos editables de los diagramas UML.
+- `/app-go`: código del servidor y del cliente web en Go (`cmd/server`, `internal/servidor`, `internal/modelos`, `internal/webui`).
+- `/auth-service`: servicio de autenticación FastAPI (registro por administrador, inicio de sesión y validación de tokens).
+- `/herramientas`: scripts de apoyo para las pruebas.
+- `/live diagram`: prototipo de red de la Fase 2 (Packet Tracer).
+- Scripts de la raíz: `configurar.ps1`, `iniciar_servidor.ps1`, `crear_administrador.ps1`, `configuracion_comun.ps1`.
 
 ## Entregables por Fase
 
 ### Fase 2: Análisis y Requisitos
-- **Documentación y entregables de Fase 2:** [Ver fase 2](https://github.com/TownECreator/correos-integrador/blob/main/docs/Proyecto%20integrador%20fase%202.pdf)
-- **Contenido:** Definición de actores, alcance, requisitos funcionales (`RF-SW-01` a `RF-INT-01`), requisitos no funcionales (`RNF-01` a `RNF-07`), diagrama de casos de uso, fichas y matriz de trazabilidad inicial.
+- **Documento:** [Ver fase 2](https://github.com/TownECreator/correos-integrador/blob/main/docs/Proyecto%20integrador%20fase%202.pdf)
+- **Contenido:** actores, alcance, requisitos funcionales (`RF-SW-01` a `RF-INT-01`), requisitos no funcionales (`RNF-01` a `RNF-07`), diagrama de casos de uso y fichas.
 
 ### Fase 3: Diseño de la Solución
-- **Documento de diseño de arquitectura y clases:** [Ver fase 3](https://github.com/TownECreator/correos-integrador/blob/main/docs/_Fase3_POO_Grupo8.pdf)
-- **Contenido:** Arquitectura cliente-servidor entre Sede A y Sede B, diagramas UML (componentes, clases en Go con interfaces y composición, y secuencia de autenticación), estructura de paquetes, matriz de trazabilidad completa (`RNF-01` a `RNF-08`), plan de pruebas (`CP-01` a `CP-28`) y prototipo visual de consola.
+- **Documento:** [Ver fase 3](https://github.com/TownECreator/correos-integrador/blob/main/docs/_Fase3_POO_Grupo8.pdf)
+- **Contenido:** arquitectura cliente-servidor, diagramas UML, paquetes, matriz de trazabilidad (`RNF-01` a `RNF-08`), plan de pruebas (`CP-01` a `CP-28`) y prototipo de consola.
+
+### Fase 4: Implementación y pruebas
+- **Documento:** [Ver fase 4](https://github.com/TownECreator/correos-integrador/blob/main/docs/Fase4_POO_Grupo8.pdf)
+- **Contenido:** respuesta a las observaciones de las Fases 1 a 3, cambios respecto al diseño (cliente de consola sustituido por la interfaz web Nexo 8), organización de paquetes, diagrama de clases y de secuencia actualizados, ejecución en dos equipos (`CP-19`), resultados de las pruebas `CP-01` a `CP-28` y bitácora de un punto crítico (commit `e6171fa`).
 
 ## Integrantes del Equipo y Roles
 - **Paula Doménica Cevallos Vacacela** – Desarrolladora Lead Go / POO y Coordinación Técnica
