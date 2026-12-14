@@ -13,7 +13,7 @@ function reset(message='',error=false) { session=null; view='inbox'; panel.repla
 async function api(path, method='GET', body) {
  const headers={'Accept':'application/json'}; if(body!==undefined)headers['Content-Type']='application/json'; if(session)headers.Authorization='Bearer '+session.token;
  const ctrl=new AbortController(); const timer=setTimeout(()=>ctrl.abort(),5000);
- let res,data; try { res=await fetch(path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',credentials:'omit',redirect:'error',signal:ctrl.signal}); data=await res.json(); } catch(e) { fail('No se pudo obtener respuesta del servidor. Comprueba la conexión y vuelve a intentar.'); } finally { clearTimeout(timer); }
+ let res,data; try { res=await fetch(path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',credentials:'same-origin',redirect:'error',signal:ctrl.signal}); data=await res.json(); } catch(e) { fail('No se pudo obtener respuesta del servidor. Comprueba la conexión y vuelve a intentar.'); } finally { clearTimeout(timer); }
  if(!res.ok){ if(res.status===401 && session && path!=='/api/login'){ reset('ERROR: sesión inválida o vencida. Inicia sesión de nuevo.',true); fail('Sesión inválida o vencida.'); } fail((data.error||'No se pudo completar la operación')+' (HTTP '+res.status+').'); }
  return data;
 }
