@@ -154,8 +154,9 @@ def run(args):
         id_path = "/api/messages/" + quote(msg_id, safe="")
         read_other, _ = call(base, "GET", id_path, tokens[employee_c])
         delete_other, _ = call(base, "DELETE", id_path, tokens[employee_c])
-        result.add("PS-04", "Lectura y borrado ajenos denegados", "HTTP 403 y 403",
-                   f"HTTP {read_other} y {delete_other}", read_other == 403 and delete_other == 403)
+        # Fase 4: se oculta la existencia de correos ajenos con 404 en ambas operaciones.
+        result.add("PS-04", "Lectura y borrado ajenos denegados", "HTTP 404 y 404",
+                   f"HTTP {read_other} y {delete_other}", read_other == 404 and delete_other == 404)
         read_own, own_data = call(base, "GET", id_path, tokens[employee_b])
         read_ok = read_own == 200 and own_data.get("body") == marker
         result.add("PS-06", "Lectura permitida al destinatario", "HTTP 200", f"HTTP {read_own}", read_ok)
@@ -166,7 +167,7 @@ def run(args):
         result.add("PS-06", "Eliminación desde ambos buzones", "HTTP 200 y 200",
                    f"HTTP {del_b} y {del_a}", del_a == 200 and del_b == 200)
     else:
-        result.add("PS-04", "Acceso a correo ajeno", "HTTP 403", "NO EJECUTADA", False)
+        result.add("PS-04", "Acceso a correo ajeno", "HTTP 404", "NO EJECUTADA", False)
         result.add("PS-17", "Cifrado de mensajes", "AES-256-GCM", "NO EJECUTADA", False)
 
     users_status, _ = call(base, "GET", "/api/admin/users", tokens[employee_a])

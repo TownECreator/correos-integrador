@@ -198,8 +198,8 @@ func TestCorreosIntegrados(t *testing.T) {
 	if r := call(t, h, "GET", "/api/messages/"+created.ID, token1, nil); r.Code != 200 { t.Fatal("remitente no puede consultar enviado") }
 	if r := call(t, h, "GET", "/api/messages/"+created.ID, "token-tercero", nil); r.Code != 401 { t.Fatalf("tercero no inició sesión: %d", r.Code) }
 	token3 := login(t, h, "tercero")
-	if r := call(t, h, "GET", "/api/messages/"+created.ID, token3, nil); r.Code != 403 { t.Fatalf("tercero leyó correo ajeno: %d", r.Code) }
-	if r := call(t, h, "DELETE", "/api/messages/"+created.ID, token3, nil); r.Code != 403 { t.Fatalf("tercero eliminó correo ajeno: %d", r.Code) }
+	if r := call(t, h, "GET", "/api/messages/"+created.ID, token3, nil); r.Code != 404 { t.Fatalf("tercero leyó correo ajeno: %d", r.Code) }
+	if r := call(t, h, "DELETE", "/api/messages/"+created.ID, token3, nil); r.Code != 404 { t.Fatalf("tercero eliminó correo ajeno: %d", r.Code) }
 	res = call(t, h, "GET", "/api/messages/"+created.ID, token2, nil)
 	var read modelos.Message
 	_ = json.Unmarshal(res.Body.Bytes(), &read)

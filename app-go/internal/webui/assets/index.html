@@ -58,5 +58,31 @@
   <div class="workspace-foot"><span>● &nbsp; Correspondencia interna</span><span>NEXO / GRUPO 08</span></div>
 </main>
 <footer><span>Universidad Internacional del Ecuador</span><span>Programación · Redes · Seguridad</span><span>Grupo 08 / 2026</span></footer>
+<dialog id="deleteDialog" class="delete-dialog"
+        aria-labelledby="deleteTitle"
+        aria-describedby="deleteDescription">
+  <div class="dialog-header">
+    <p class="eyebrow">NEXO 8 / CONFIRMACIÓN</p>
+    <h2 id="deleteTitle">Eliminar correo</h2>
+  </div>
+
+  <div class="dialog-content">
+    <p id="deleteDescription">
+      ¿Deseas eliminar este correo de tu buzón?
+    </p>
+    <p class="muted small">
+      El correo dejará de aparecer en tu bandeja.
+    </p>
+
+    <form method="dialog" class="dialog-actions">
+      <button class="secondary" value="cancel" autofocus>
+        Cancelar
+      </button>
+      <button class="danger dialog-delete" value="delete">
+        Eliminar
+      </button>
+    </form>
+  </div>
+</dialog>
 </body>
 </html>
