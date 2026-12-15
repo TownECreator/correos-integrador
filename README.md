@@ -68,9 +68,9 @@ Más detalle en [INICIO_RAPIDO.md](./INICIO_RAPIDO.md).
 - **Contenido:** respuesta a las observaciones de las Fases 1 a 3, cambios respecto al diseño (cliente de consola sustituido por la interfaz web Nexo 8), organización de paquetes, diagrama de clases y de secuencia actualizados, ejecución en dos equipos (`CP-19`), resultados de las pruebas `CP-01` a `CP-28` y bitácora de un punto crítico (commit `e6171fa`).
 
 ## Integrantes del Equipo y Roles
-- **Paula Doménica Cevallos Vacacela** – Desarrolladora Lead Go / POO y Coordinación Técnica
-- **Odalis Jamel Anangonó Sevillano** – Especialista en Infraestructura, Redes y Seguridad
-- **Keyla Antonella Imba Untuña** – Analista Estadístico y Socio-Tecnológico
+- **Paula Doménica Cevallos Vacacela** – Especialista en Infraestructura, Redes y Seguridad 
+- **Odalis Jamel Anangonó Sevillano** – Coordinación Técnica y Socio-Tecnológica
+- **Keyla Antonella Imba Untuña** – Analista Estadístico y Desarrolladora Lead Go / POO 
 
 ## Vídeo explicativo acerca de roles
 - [Ver video explicativo en YouTube](https://youtu.be/6H8S9G2ZL00?si=Lrfr2mipz3l5Dy1w)
