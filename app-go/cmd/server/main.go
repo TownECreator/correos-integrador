@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -99,7 +100,7 @@ func main() {
 	if certPath != "" {
 		scheme = "https"
 	}
-	log.Printf("Cliente web: %s://%s/web/ (en otro equipo usa la IP del servidor)", scheme, addr)
+	mostrarDirecciones(scheme, addr)
 	if certPath != "" {
 		err = srv.ListenAndServeTLS(certPath, tlsKeyPath)
 	} else {
@@ -119,4 +120,46 @@ func setting(name, fallback string) string {
 	}
 
 	return value
+}
+
+func mostrarDirecciones(scheme, addr string) {
+	host, port, err := net.SplitHostPort(addr)
+	if err != nil {
+		log.Printf("Cliente web: %s://%s/web/", scheme, addr)
+		return
+	}
+
+	if host != "" && host != "0.0.0.0" && host != "::" {
+		log.Printf("Cliente web: %s://%s/web/", scheme, addr)
+		return
+	}
+
+	log.Printf("Acceso desde este equipo: %s://localhost:%s/web/", scheme, port)
+
+	interfaces, err := net.Interfaces()
+	if err != nil {
+		log.Print("No se pudieron detectar las direcciones de red.")
+		return
+	}
+
+	for _, iface := range interfaces {
+		if iface.Flags&net.FlagUp == 0 || iface.Flags&net.FlagLoopback != 0 {
+			continue
+		}
+
+		addresses, err := iface.Addrs()
+		if err != nil {
+			continue
+		}
+
+		for _, address := range addresses {
+			ip, _, err := net.ParseCIDR(address.String())
+			if err != nil || ip.To4() == nil || ip.IsLoopback() || ip.IsLinkLocalUnicast() {
+				continue
+			}
+
+			log.Printf("Acceso desde otros equipos (%s): %s://%s:%s/web/",
+				iface.Name, scheme, ip.String(), port)
+		}
+	}
 }
