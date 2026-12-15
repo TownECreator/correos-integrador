@@ -110,9 +110,73 @@ function compose(){
  form.querySelector('.form-actions').append(button('Cancelar',()=>show('inbox')));
  panel.append(form);
 }
-function table(headers,rows){const wrap=el('div',undefined,'table-scroll'),t=el('table'),head=el('thead'),tr=el('tr');headers.forEach(h=>{const th=el('th',h);th.scope='col';tr.append(th);});head.append(tr);const tb=el('tbody');rows.forEach(row=>{const r=el('tr');row.forEach(v=>r.append(el('td',v??'—')));tb.append(r);});t.append(head,tb);wrap.append(t);return wrap;}
-async function users(){const list=await api('/api/admin/users');panel.append(el('h2','Registrar empleado'));const f=el('form');const u=field(f,'newUser','Nuevo usuario',{maxLength:32,autocomplete:'off'}),p=field(f,'newPass','Contraseña',{type:'password',minLength:12,maxLength:128,autocomplete:'new-password'}),c=field(f,'confirmPass','Confirmar contraseña',{type:'password',minLength:12,maxLength:128,autocomplete:'new-password'});submit(f,'Registrar usuario',async()=>{notice();const username=u.value.trim().toLowerCase(),password=p.value;if(password!==c.value)fail('Las contraseñas no coinciden.');if(!/^[a-z0-9_.-]{1,32}$/.test(username))fail('Nombre de usuario inválido.');p.value='';c.value='';await api('/api/admin/users','POST',{username,password});await show('users','Empleado registrado correctamente.');});panel.append(f,el('h2','Usuarios registrados'),table(['Usuario','Rol'],(list||[]).map(x=>[x.username,x.role==='admin'?'Administrador':'Empleado'])));}
+function table(headers,rows){const wrap=el('div',undefined,'table-scroll'),t=el('table'),head=el('thead'),tr=el('tr');headers.forEach(h=>{const th=el('th',h);th.scope='col';tr.append(th);});head.append(tr);const tb=el('tbody');rows.forEach(row=>{const r=el('tr');row.forEach(v => {
+ const td = el('td');
+
+ if (v instanceof Node) {
+  td.append(v);
+ } else {
+  td.textContent = v ?? '—';
+ }
+
+ r.append(td);
+});tb.append(r);});t.append(head,tb);wrap.append(t);return wrap;}
+async function users(){const list=await api('/api/admin/users');panel.append(el('h2','Registrar empleado'));const f=el('form');const u=field(f,'newUser','Nuevo usuario',{maxLength:32,autocomplete:'off'}),p=field(f,'newPass','Contraseña',{type:'password',minLength:12,maxLength:128,autocomplete:'new-password'}),c=field(f,'confirmPass','Confirmar contraseña',{type:'password',minLength:12,maxLength:128,autocomplete:'new-password'});submit(f,'Registrar usuario',async()=>{notice();const username=u.value.trim().toLowerCase(),password=p.value;if(password!==c.value)fail('Las contraseñas no coinciden.');if(!/^[a-z0-9_.-]{1,32}$/.test(username))fail('Nombre de usuario inválido.');p.value='';c.value='';await api('/api/admin/users','POST',{username,password});await show('users','Empleado registrado correctamente.');});panel.append(f,el('h2','Usuarios registrados'),table(
+    ['Usuario', 'Rol', 'Acciones'],
+    (list || []).map(x => [
+     x.username,
+     x.role === 'admin' ? 'Administrador' : 'Empleado',
+     x.username === session.username
+         ? 'Cuenta actual'
+         : deleteUserButton(x.username)
+    ])
+));}
 async function audit(){const report=await api('/api/admin/activity'),m=report.metrics||{};const metrics=el('div',undefined,'metrics');for(const [k,v] of [['Operaciones',m.total],['Exitosas',m.successful],['Fallidas',m.failed],['Promedio (ms)',m.average_ms],['P95 (ms)',m.p95_ms]]){const item=el('div',undefined,'metric');item.append(el('span',k,'small'),el('strong',v??0));metrics.append(item);}panel.append(metrics,el('h2','Registro de actividad'),table(['Fecha','Usuario','Origen','Acción','Resultado','HTTP','ms'],(report.events||[]).slice().reverse().map(x=>[date(x.date),x.username,x.origin,x.action,x.result,x.status_code,x.duration_ms])));}
 // Do not allow restoring a private screen from browser history after logout.
 window.addEventListener('pagehide',()=>{session=null;panel.replaceChildren();$('mailView').hidden=true;$('loginView').hidden=false;$('loginForm').reset();});
 window.addEventListener('pageshow',e=>{if(e.persisted)reset();});
+
+
+function deleteUserButton(username) {
+ const b = el('button', 'Eliminar', 'danger');
+ b.type = 'button';
+
+ b.setAttribute('aria-label', 'Eliminar usuario ' + username);
+
+ b.addEventListener('click', async () => {
+  const dialog = $('deleteUserDialog');
+
+  if (busy || !session || session.role !== 'admin' || dialog.open) {
+   return;
+  }
+
+  $('deleteUserDescription').textContent =
+      '¿Deseas eliminar la cuenta de ' + username + '?';
+
+  const confirmed = await new Promise(resolve => {
+   dialog.returnValue = 'cancel';
+
+   dialog.addEventListener('close', () => {
+    resolve(dialog.returnValue === 'delete');
+   }, { once: true });
+
+   dialog.showModal();
+  });
+
+  if (b.isConnected) b.focus();
+
+  if (confirmed && session && session.role === 'admin') {
+   await run(async () => {
+    await api(
+        '/api/admin/users/' + encodeURIComponent(username),
+        'DELETE'
+    );
+
+    await show('users', 'Usuario eliminado correctamente.');
+    $('viewTitle').focus();
+   });
+  }
+ });
+
+ return b;
+}

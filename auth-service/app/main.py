@@ -57,7 +57,7 @@ def validated_claims(authorization: str | None):
 def active_user(authorization: str | None):
     payload = validated_claims(authorization)
     with database() as db:
-        row = db.execute("SELECT role FROM users WHERE username=?", (payload["sub"],)).fetchone()
+        row = db.execute("SELECT role FROM users WHERE username=? AND username NOT IN (SELECT username FROM disabled_users)", (payload["sub"],)).fetchone()
         revoked = db.execute("SELECT 1 FROM revoked_tokens WHERE jti=?", (payload["jti"],)).fetchone()
     if not row or row["role"] != payload["role"] or revoked:
         raise HTTPException(status_code=401, detail="Sesión inválida")
@@ -67,7 +67,7 @@ def active_user(authorization: str | None):
 def require_admin(authorization: str | None):
     username = active_user(authorization)
     with database() as db:
-        row = db.execute("SELECT role FROM users WHERE username=?", (username,)).fetchone()
+        row = db.execute("SELECT role FROM users WHERE username=? AND username NOT IN (SELECT username FROM disabled_users)", (username,)).fetchone()
     if row is None or row["role"] != "admin":
         raise HTTPException(status_code=403, detail="Solo un administrador puede gestionar usuarios")
     return username
@@ -102,7 +102,7 @@ def login(creds: Credentials, request: Request):
             if attempt and attempt["blocked_until"] > 0:
                 db.execute("DELETE FROM login_attempts WHERE username=? AND ip=?", (username, ip))
                 attempt = None
-            row = db.execute("SELECT password_hash, role FROM users WHERE username=?", (username,)).fetchone()
+            row = db.execute("SELECT password_hash, role FROM users WHERE username=? AND username NOT IN (SELECT username FROM disabled_users)", (username,)).fetchone()
             valid = False
             if row:
                 try:
@@ -149,7 +149,10 @@ def logout(authorization: str | None = Header(default=None)):
 def validate(authorization: str | None = Header(default=None)):
     username = active_user(authorization)
     with database() as db:
-        row = db.execute("SELECT role FROM users WHERE username=?", (username,)).fetchone()
+        row = db.execute("SELECT role FROM users WHERE username=? AND username NOT IN (SELECT username FROM disabled_users)", (username,)).fetchone()
+
+    if row is None:
+        raise HTTPException(status_code=401, detail="Sesión inválida")
     return {"username": username, "role": row["role"]}
 
 
@@ -160,7 +163,7 @@ def user_exists(username: str, authorization: str | None = Header(default=None))
     if not USER_PATTERN.fullmatch(username):
         return {"exists": False}
     with database() as db:
-        result = db.execute("SELECT 1 FROM users WHERE username=?", (username,)).fetchone()
+        result = db.execute("SELECT 1 FROM users WHERE username=? AND username NOT IN (SELECT username FROM disabled_users)", (username,)).fetchone()
     return {"exists": result is not None}
 
 
@@ -168,7 +171,7 @@ def user_exists(username: str, authorization: str | None = Header(default=None))
 def list_users(authorization: str | None = Header(default=None)):
     require_admin(authorization)
     with database() as db:
-        rows = db.execute("SELECT username, role FROM users ORDER BY username").fetchall()
+        rows = db.execute("SELECT username, role FROM users WHERE username NOT IN (SELECT username FROM disabled_users) ORDER BY username").fetchall()
     return {"users": [{"username": row["username"], "role": row["role"]} for row in rows]}
 
 
@@ -187,3 +190,75 @@ def register_user(data: NewUser, authorization: str | None = Header(default=None
     except sqlite3.IntegrityError:
         raise HTTPException(status_code=409, detail="El usuario ya existe. Elige otro nombre") from None
     return {"message": "Usuario registrado correctamente", "username": username}
+
+
+@app.delete("/admin/users/{username}")
+def delete_user(username: str, authorization: str | None = Header(default=None)):
+    actor = require_admin(authorization)
+    username = username.strip().lower()
+
+    if not USER_PATTERN.fullmatch(username):
+        raise HTTPException(
+            status_code=400,
+            detail="Usuario inválido"
+        )
+
+    if username == actor:
+        raise HTTPException(
+            status_code=403,
+            detail="No puedes eliminar tu propia cuenta"
+        )
+
+    with database() as db:
+        db.execute("BEGIN IMMEDIATE")
+
+        admin = db.execute(
+            "SELECT 1 FROM users WHERE username=? AND role='admin' "
+            "AND username NOT IN (SELECT username FROM disabled_users)",
+            (actor,)
+        ).fetchone()
+
+        if not admin:
+            raise HTTPException(
+                status_code=403,
+                detail="Acceso administrativo denegado"
+            )
+
+        target = db.execute(
+            "SELECT role FROM users WHERE username=? "
+            "AND username NOT IN (SELECT username FROM disabled_users)",
+            (username,)
+        ).fetchone()
+
+        if target is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Usuario no encontrado"
+            )
+
+        if target["role"] == "admin":
+            total = db.execute(
+                "SELECT COUNT(*) FROM users WHERE role='admin' "
+                "AND username NOT IN (SELECT username FROM disabled_users)"
+            ).fetchone()[0]
+
+            if total <= 1:
+                raise HTTPException(
+                    status_code=403,
+                    detail="Debe conservarse un administrador activo"
+                )
+
+        db.execute(
+            "INSERT INTO disabled_users (username) VALUES (?)",
+            (username,)
+        )
+
+        db.execute(
+            "DELETE FROM login_attempts WHERE username=?",
+            (username,)
+        )
+
+    return {
+        "message": "Usuario eliminado correctamente",
+        "username": username
+    }

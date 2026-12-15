@@ -22,6 +22,9 @@ def connect():
     columns = {row[1] for row in conn.execute("PRAGMA table_info(users)")}
     if "role" not in columns:
         conn.execute("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'employee'")
+    conn.execute("""CREATE TABLE IF NOT EXISTS disabled_users (
+        username TEXT PRIMARY KEY
+    )""")
     conn.execute("""CREATE TABLE IF NOT EXISTS login_attempts (
         username TEXT NOT NULL,
         ip TEXT NOT NULL,
