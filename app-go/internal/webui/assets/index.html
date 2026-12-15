@@ -84,5 +84,34 @@
     </form>
   </div>
 </dialog>
+<dialog id="deleteUserDialog"
+        class="delete-dialog"
+        aria-labelledby="deleteUserTitle"
+        aria-describedby="deleteUserDescription deleteUserHelp">
+
+  <div class="dialog-header">
+    <p class="eyebrow">NEXO 8 / CONFIRMACIÓN</p>
+    <h2 id="deleteUserTitle">Eliminar usuario</h2>
+  </div>
+
+  <div class="dialog-content">
+    <p id="deleteUserDescription"></p>
+
+    <p id="deleteUserHelp" class="muted small">
+      La cuenta perderá acceso. Sus correos se conservarán
+      y el nombre no podrá reutilizarse.
+    </p>
+
+    <form method="dialog" class="dialog-actions">
+      <button class="secondary" value="cancel" autofocus>
+        Cancelar
+      </button>
+
+      <button class="danger dialog-delete" value="delete">
+        Eliminar
+      </button>
+    </form>
+  </div>
+</dialog>
 </body>
 </html>
